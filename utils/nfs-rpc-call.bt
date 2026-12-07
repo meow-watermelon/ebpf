@@ -5,7 +5,65 @@ BEGIN {
     printf("Press Ctrl-C to stop the monitor\n\n");
 }
 
-tracepoint:sunrpc:rpc_request /str(args->progname) == "nfs"/ {
-    @[args->version, str(args->procname), comm] = count();
-    printf("%s NFSv%d [%s] COMM: %s TID: %d PID: %d\n", strftime("%Y-%m-%d %H:%M:%S", nsecs), args->version, str(args->procname), comm, tid, pid);
+tracepoint:sunrpc:rpc_stats_latency /str(args->progname) == "nfs"/ {
+    $version = args->version;
+    $proc = str(args->procname);
+
+    $backlog = args->backlog;
+    $rtt = args->rtt;
+    $execute = args->execute;
+
+    // NFS RPC call counts
+    @rpc_count[$version, $proc] = count();
+
+    // NFS RPC call latency histogram
+    @backlog_us[$version, $proc] = hist($backlog);
+    @rtt_us[$version, $proc] = hist($rtt);
+    @execute_us[$version, $proc] = hist($execute);
+
+    // NFS RPC call counts by command name
+    @rpc_comm_count[$version, $proc, comm] = count();
+
+    // NFS RPC call latency histogram by command name
+    @backlog_comm_us[$version, $proc, comm] = hist($backlog);
+    @rtt_comm_us[$version, $proc, comm] = hist($rtt);
+    @execute_comm_us[$version, $proc, comm] = hist($execute);
+
+    printf("%s NFSv%d [%s] COMM: %s TID: %d PID: %d backlog=%lu rtt=%lu execute=%lu\n", strftime("%Y-%m-%d %H:%M:%S", nsecs), $version, $proc, comm, tid, pid, $backlog, $rtt, $execute);
+}
+
+END {
+    printf("\n===== NFS RPC Call Counts =====\n\n");
+    print(@rpc_count);
+
+    printf("\n===== NFS RPC Backlog Latency (us) =====\n\n");
+    print(@backlog_us);
+
+    printf("\n===== NFS RPC RTT Latency (us) =====\n\n");
+    print(@rtt_us);
+
+    printf("\n===== NFS RPC Execute Latency (us) =====\n\n");
+    print(@execute_us);
+
+    printf("\n===== NFS RPC Call Counts by Command Name =====\n\n");
+    print(@rpc_comm_count);
+
+    printf("\n===== NFS RPC Backlog Latency by Command Name (us) =====\n\n");
+    print(@backlog_comm_us);
+
+    printf("\n===== NFS RPC RTT Latency by Command Name (us) =====\n\n");
+    print(@rtt_comm_us);
+
+    printf("\n===== NFS RPC Execute Latency by Command Name (us) =====\n\n");
+    print(@execute_comm_us);
+
+    // clear map data to prevent duplicate output on exit
+    clear(@rpc_count);
+    clear(@backlog_us);
+    clear(@rtt_us);
+    clear(@execute_us);
+    clear(@rpc_comm_count);
+    clear(@backlog_comm_us);
+    clear(@rtt_comm_us);
+    clear(@execute_comm_us);
 }
