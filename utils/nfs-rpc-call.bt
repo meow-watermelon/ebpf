@@ -1,0 +1,11 @@
+#!/usr/bin/bpftrace
+
+BEGIN {
+    printf("===== NFS RPC Call Monitor =====\n");
+    printf("Press Ctrl-C to stop the monitor\n\n");
+}
+
+tracepoint:sunrpc:rpc_request /str(args->progname) == "nfs"/ {
+    @[args->version, str(args->procname), comm] = count();
+    printf("%s NFSv%d [%s] COMM: %s TID: %d\n", strftime("%Y-%m-%d %H:%M:%S", nsecs), args->version, str(args->procname), comm, tid);
+}
