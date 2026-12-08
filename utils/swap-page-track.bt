@@ -10,7 +10,7 @@ config = {
 kprobe:swap_readpage,
 kprobe:swap_read_folio {
     @swap_in[comm] = count();
-    printf("SWAP IN: COMM: %s TID: %d PID: %d\n", comm, tid, pid);
+    printf("%s SWAP IN: COMM: %s TID: %d PID: %d\n", strftime("%Y-%m-%d %H:%M:%S", nsecs), comm, tid, pid);
 }
 
 // swap-out page
@@ -19,7 +19,7 @@ kprobe:swap_read_folio {
 kprobe:swap_writepage,
 kprobe:swap_writeout {
     @swap_out[comm] = count();
-    printf("SWAP OUT: COMM: %s TID: %d PID: %d\n", comm, tid, pid);
+    printf("%s SWAP OUT: COMM: %s TID: %d PID: %d\n", strftime("%Y-%m-%d %H:%M:%S", nsecs), comm, tid, pid);
 }
 
 END {
