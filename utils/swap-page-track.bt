@@ -1,0 +1,35 @@
+#!/usr/bin/bpftrace
+
+config = {
+    missing_probes = "ignore"
+}
+
+// swap-in page
+// swap_readpage: Linux <= 6.x (before folio conversion)
+// swap_read_folio: Linux 6.x - 7.x+
+kprobe:swap_readpage,
+kprobe:swap_read_folio {
+    @swap_in[comm] = count();
+    printf("SWAP IN: COMM: %s TID: %d PID: %d\n", comm, tid, pid);
+}
+
+// swap-out page
+// swap_writepage: Linux <= 6.x
+// swap_writeout: Linux 6.13+ / 7.x+
+kprobe:swap_writepage,
+kprobe:swap_writeout {
+    @swap_out[comm] = count();
+    printf("SWAP OUT: COMM: %s TID: %d PID: %d\n", comm, tid, pid);
+}
+
+END {
+    printf("\n===== Swap In Counts =====\n\n");
+    print(@swap_in);
+
+    printf("\n===== Swap Out Counts =====\n\n");
+    print(@swap_out);
+
+    // clear map data to prevent duplicate output on exit
+    clear(@swap_in);
+    clear(@swap_out);
+}
