@@ -14,6 +14,12 @@ MEMORY_BLOCK_SIZE_HEX="$(cat /sys/devices/system/memory/block_size_bytes)"
 MEMORY_BLOCK_SIZE="$((16#$MEMORY_BLOCK_SIZE_HEX))"
 PAGES_PER_MEMORY_BLOCK="$(($MEMORY_BLOCK_SIZE / PAGE_SIZE))"
 
+# adjust BPFTRACE_MAP_KEYS_MAX to a bigger value to store memory node keys
+# user can adjust this variable to appropriate value to avoid dropping keys
+# default: 4096
+export BPFTRACE_MAP_KEYS_MAX=131070
+export BPFTRACE_MAX_MAP_KEYS=131070
+
 declare -A NUMA_NODE_MEMORY_BLOCK_MAP
 
 function construct_numa_node_memory_block_map {
