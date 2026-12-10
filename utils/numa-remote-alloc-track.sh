@@ -12,7 +12,7 @@ fi
 PAGE_SIZE="$(getconf PAGE_SIZE)"
 MEMORY_BLOCK_SIZE_HEX="$(cat /sys/devices/system/memory/block_size_bytes)"
 MEMORY_BLOCK_SIZE="$((16#$MEMORY_BLOCK_SIZE_HEX))"
-PAGES_PER_MEMORY_BLOCK="$(($MEMORY_BLOCK_SIZE / PAGE_SIZE))"
+PAGES_PER_MEMORY_BLOCK="$((MEMORY_BLOCK_SIZE / PAGE_SIZE))"
 
 # adjust BPFTRACE_MAP_KEYS_MAX to a bigger value to store memory node keys
 # user can adjust this variable to appropriate value to avoid dropping keys
