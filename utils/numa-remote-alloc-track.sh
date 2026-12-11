@@ -25,7 +25,7 @@ declare -A NUMA_NODE_MEMORY_BLOCK_MAP
 function construct_numa_node_memory_block_map {
     for path in /sys/devices/system/node/node*/memory[0-9]*
     do
-        memory_block_name="$(basename $path)"
+        memory_block_name="$(basename "$path")"
         numa_node_name="$(basename "$(dirname "$path")")"
 
         memory_block_id="${memory_block_name#memory}"
@@ -72,13 +72,13 @@ tracepoint:kmem:mm_page_alloc {
         $node_id = @memory_node[$block_id];
 
         if ($node_id != numaid) {
-            @remote_alloc[comm, tid, pid, cpu, numaid, $node_id] = count();
+            @remote_alloc[comm, tid, pid, cpu, numaid, $node_id] = sum((uint64)1 << args->order);
         }
     }
 }
 
 END {
-    printf("\nRemote Allocated Events: [COMM, TID, PID, CPU ID, NUMA NODE ID, ALLOCATED MEMORY NUMA NODE ID]\n");
+    printf("\nRemote Allocated Pages: [COMM, TID, PID, CPU ID, NUMA NODE ID, ALLOCATED MEMORY NUMA NODE ID]\n");
     print(@remote_alloc);
 
     clear(@remote_alloc);
