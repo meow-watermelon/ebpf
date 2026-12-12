@@ -72,6 +72,7 @@ tracepoint:kmem:mm_page_alloc {
         $node_id = @memory_node[$block_id];
 
         if ($node_id != numaid) {
+            // ref.: https://docs.kernel.org/6.14/core-api/mm-api.html?#c.alloc_pages
             @remote_alloc[comm, tid, pid, cpu, numaid, $node_id] = sum((uint64)1 << args->order);
         }
     }
